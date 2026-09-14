@@ -65,7 +65,7 @@ add_compile_definitions(USE_OPENGL)
 
 
 # GLEW (download binaries for windows)
-set(GLEW_DIR "${LIBS_DIR}/third_party/glew-2.1.0")
+set(GLEW_DIR "${LIBS_DIR}/third_party/glew-2.3.1")
 include_directories(${GLEW_DIR}/include)
 link_directories(${GLEW_DIR}/lib/Release/x64)
 # use glew32s only
@@ -74,7 +74,7 @@ add_definitions(-DGLEW_STATIC -DGLEW_NO_GLU)
 
 	
 # GLM (Header only!)
-include_directories(SYSTEM "${LIBS_DIR}/third_party/glm-1.0.1")
+include_directories(SYSTEM "${LIBS_DIR}/third_party/glm-1.0.3")
 
 # Eigen (Header only)
 include_directories(SYSTEM "${LIBS_DIR}/third_party/eigen-3.4.0")
