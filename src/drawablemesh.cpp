@@ -60,19 +60,7 @@ DrawableMesh::~DrawableMesh()
 }
 
 
-void DrawableMesh::createVAO(std::shared_ptr<Mesh> _triMesh)
-{
-    fillVAO(_triMesh, true);
-}
-
-
-void DrawableMesh::updateVAO(std::shared_ptr<Mesh> _triMesh)
-{
-    fillVAO(_triMesh, false);
-}
-
-
-void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
+void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
 {
     // mandatory data
     std::vector<glm::vec3> vertices;
@@ -108,7 +96,7 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
     bitangents.size() ?  m_bitangentProvided = true :  m_bitangentProvided = false;
     facenormals.size() ?  m_facenormalProvided = true :  m_facenormalProvided = false;
 
-                
+      
     if(!m_vertexProvided)
         qWarning() << "[Warning] DrawableMesh::createVAO: No vertex provided";
     if(!m_normalProvided)
@@ -117,21 +105,21 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
         qWarning() << "[Warning] DrawableMesh::createVAO: No index provided";
 
     // Generates and populates a VBO for vertex coords
-    if(_create)
+    if(m_vertexVBO==0)
         glGenBuffers(1, &(m_vertexVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_vertexVBO);
     size_t verticesNBytes = vertices.size() * sizeof(vertices[0]);
     glBufferData(GL_ARRAY_BUFFER, verticesNBytes, vertices.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for vertex normals
-    if(_create)
+    if(m_normalVBO==0)
         glGenBuffers(1, &(m_normalVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
     size_t normalsNBytes = normals.size() * sizeof(normals[0]);
     glBufferData(GL_ARRAY_BUFFER, normalsNBytes, normals.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for the element indices
-    if(_create)
+    if(m_indexVBO==0)
         glGenBuffers(1, &(m_indexVBO));
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
     auto indicesNBytes = indices.size() * sizeof(indices[0]);
@@ -139,7 +127,7 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
 
 
     // Generates and populates a VBO for vertex colors
-    if(_create)
+    if(m_colorVBO==0)
         glGenBuffers(1, &(m_colorVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_colorVBO);
     if(m_colorProvided)
@@ -155,7 +143,7 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
 
 
     // Generates and populates a VBO for UV coords
-    if(_create)
+    if(m_uvVBO==0)
         glGenBuffers(1, &(m_uvVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_uvVBO);
     if(m_uvProvided) 
@@ -170,7 +158,7 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
     }
 
     // Generates and populates a VBO for tangent vectors
-    if(_create)
+    if(m_tangentVBO==0)
         glGenBuffers(1, &(m_tangentVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_tangentVBO);
     if(m_tangentProvided) 
@@ -185,7 +173,7 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
     }
 
     // Generates and populates a VBO for bitangent vectors
-    if(_create)
+    if(m_bitangentVBO==0)
         glGenBuffers(1, &(m_bitangentVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_bitangentVBO);
     if(m_bitangentProvided) 
@@ -200,7 +188,7 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
     }
 
     // Generates and populates a VBO for face normals
-    if(_create)
+    if(m_facenormalVBO==0)
         glGenBuffers(1, &(m_facenormalVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_facenormalVBO);
     if(m_facenormalProvided)
@@ -215,10 +203,11 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
     }
 
     // Creates a vertex array object (VAO) for drawing the mesh
-    if(_create)
+    if(m_meshVAO==0)
         glGenVertexArrays(1, &(m_meshVAO));
     glBindVertexArray(m_meshVAO);
 
+    // Configure vertex attributes
     glBindBuffer(GL_ARRAY_BUFFER, m_vertexVBO);
     glEnableVertexAttribArray(POSITION);
     glVertexAttribPointer(POSITION, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
@@ -248,7 +237,7 @@ void DrawableMesh::fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create)
     glVertexAttribPointer(FACENORMAL, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
-    glBindVertexArray(m_defaultVAO); // unbinds the VAO
+    glBindVertexArray(0); // unbinds the VAO
 
     // Additional information required by draw calls
     m_numVertices = static_cast<int>(vertices.size());
@@ -360,11 +349,11 @@ void DrawableMesh::draw(glm::mat4& _mv, glm::mat4& _mvp, glm::vec3& _lightPos, g
             glEnable(GL_POLYGON_OFFSET_FILL);
             glPolygonOffset(1.5, 0.5);
         }
+
         glDrawElements(GL_TRIANGLES, m_numIndices, GL_UNSIGNED_INT, 0);
         if(m_wireframeRenderOn)
             glDisable(GL_POLYGON_OFFSET_FILL);
-        glBindVertexArray(m_defaultVAO);
-
+        glBindVertexArray(0);
 
     }
     if(m_wireframeRenderOn)
@@ -385,10 +374,11 @@ void DrawableMesh::draw(glm::mat4& _mv, glm::mat4& _mvp, glm::vec3& _lightPos, g
 
         // Draw!
         glBindVertexArray(m_meshVAO);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
         glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
         glDrawElements(GL_TRIANGLES, m_numIndices, GL_UNSIGNED_INT, 0);
         glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
-        glBindVertexArray(m_defaultVAO);
+        glBindVertexArray(0);
     }
 
     glUseProgram(0);

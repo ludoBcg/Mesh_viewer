@@ -116,17 +116,12 @@ class Mesh
         void compTandBT(  glm::vec3 _delta_pos1, glm::vec3 _delta_pos2, glm::vec3 _delta_uv1, glm::vec3 _delta_uv2
                         , glm::vec3& _tangent /* return */ , glm::vec3& _bitangent /* return */)
         {
-            glm::normalize(_delta_pos1);
-            glm::normalize(_delta_pos2);
-            glm::normalize(_delta_uv1);
-            glm::normalize(_delta_uv2);
-
 	        float r = 1.0f / (_delta_uv1.x * _delta_uv2.y - _delta_uv1.y * _delta_uv2.x);
             _tangent = (_delta_pos1 * _delta_uv2.y - _delta_pos2 * _delta_uv1.y) * r;
             _bitangent = (_delta_pos2 * _delta_uv1.x - _delta_pos1 * _delta_uv2.x) * r;
 
-            glm::normalize(_tangent);
-            glm::normalize(_bitangent);
+            _tangent = glm::normalize(_tangent);
+            _bitangent = glm::normalize(_bitangent);
         }
 
 

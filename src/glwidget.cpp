@@ -10,6 +10,7 @@
 
 #include "glwidget.h"
 
+#include <QOpenGLContext>
 
 
 GLWidget::GLWidget(QWidget* parent) : QOpenGLWidget(parent)
@@ -41,13 +42,12 @@ void GLWidget::initializeGL()
         std::exit(EXIT_FAILURE);
     }
 
-
-    std::cout << std::endl
-        << "Welcome to Mesh_viewer" << std::endl << std::endl
-        << "OpenGL version: " << glGetString(GL_VERSION) << std::endl
-        << "Vendor: " << glGetString(GL_VENDOR) << std::endl << std::endl
-        << "Log:" << std::endl;
-
+    qInfo() << "Welcome to Mesh_viewer\n\n"
+            << "OpenGL version: " << reinterpret_cast<const char*>(glGetString(GL_VERSION)) << "\n"
+            << "OpenGL renderer: " << reinterpret_cast<const char*>(glGetString(GL_RENDERER)) << "\n"
+            << "Vendor: " << reinterpret_cast<const char*>(glGetString(GL_VENDOR)) << "\n\n"
+            << "QOpenGLContext:" << QOpenGLContext::currentContext() << "\n\n"
+            << "Log:" << "\n";
 
     // Load default mesh 
     m_triMesh = std::make_shared<TriMeshSoup>();
@@ -57,7 +57,7 @@ void GLWidget::initializeGL()
 
     m_drawMesh = std::make_unique<DrawableMesh>();
     m_drawMesh->setProgram("../../src/shaders/phong.vert", "../../src/shaders/phong.frag");
-    m_drawMesh->createVAO(m_triMesh);
+    createVAO();
 
     m_camera.setFieldOfView(glm::radians(45.0));
 
@@ -123,7 +123,6 @@ void GLWidget::mouseDoubleClickEvent(QMouseEvent* event )
     this->update();
 }
 
-
 void GLWidget::loadTriMeshSoup(QString _fileName)
 {
     if (!_fileName.isEmpty())
@@ -132,11 +131,12 @@ void GLWidget::loadTriMeshSoup(QString _fileName)
         // Load mesh
         m_triMesh = std::make_shared<TriMeshSoup>();
         m_triMesh->readFile(_fileName.toStdString());
-        m_drawMesh->updateVAO(m_triMesh);
-        m_drawMesh->setFlatShadingFlag(false);
+
+        createVAO();
+
         m_triMesh->computeAABB();
         updateScene();
-        paintGL();
+        update();
     }
     else
         qCritical() << "[ERROR] Viewer::loadTriMeshSoup: filename empty";
@@ -151,11 +151,12 @@ void GLWidget::loadTriMeshHE(QString _fileName)
         // Load mesh
         m_triMesh = std::make_shared<TriMeshHE>(true, true, true, true);
         m_triMesh->readFile(_fileName.toStdString());
-        m_drawMesh->updateVAO(m_triMesh);
-        m_drawMesh->setFlatShadingFlag(false);
+
+        createVAO();
+
         m_triMesh->computeAABB();
         updateScene();
-        paintGL();
+        update();
     }
     else
         qCritical() << "[ERROR] Viewer::loadTriMeshSoup: filename empty";
@@ -172,6 +173,21 @@ void GLWidget::saveMesh(QString _fileName)
     }
     else
         qCritical() << "[ERROR] Viewer::saveMesh: filename empty";
+}
+
+
+void GLWidget::createVAO()
+{
+    bool alreadyCurrent = QOpenGLContext::currentContext() == context();
+    // Make this widget's OpenGL context the current context for the calling thread.
+    if (!alreadyCurrent)
+        makeCurrent();
+
+    m_drawMesh->buildVAO(m_triMesh);
+
+    // Release the current context from the calling thread
+    if (!alreadyCurrent)
+        doneCurrent();
 }
 
 
@@ -198,7 +214,7 @@ void GLWidget::updateScene()
 void GLWidget::lapSmooth(int _nbIter, float _factor)
 {
     m_triMesh->lapSmooth(_nbIter, _factor);
-    m_drawMesh->updateVAO(m_triMesh);
+    createVAO();
     qInfo() << "[info] GLWidget::lapSmooth: Laplacian smoothing applied";
     update();
 }
@@ -298,21 +314,21 @@ void GLWidget::toggleMeshCol()
 void GLWidget::duplVertices()
 {
     m_triMesh->duplicateVertices();
-    m_drawMesh->updateVAO(m_triMesh);
+    createVAO();
     update();
 }
 
 void GLWidget::compNormals()
 {
     m_triMesh->computeNormals();
-    m_drawMesh->updateVAO(m_triMesh);
+    createVAO();
     update();
 }
 
 void GLWidget::compTBs()
 {
     m_triMesh->computeTB();
-    m_drawMesh->updateVAO(m_triMesh);
+    createVAO();
     update();
 }
 
@@ -320,14 +336,14 @@ void GLWidget::compTBs()
 void GLWidget::compMeanCurv()
 {
     m_triMesh->computeMeanCurv();
-    m_drawMesh->updateVAO(m_triMesh);
+    createVAO();
     update();
 }
 
 void GLWidget::compSurfVar()
 {
     m_triMesh->computeSurfVar();
-    m_drawMesh->updateVAO(m_triMesh);
+    createVAO();
     update();
 }
 

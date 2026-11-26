@@ -33,7 +33,7 @@ out vec3 vecV;
 out vec3 vecT;
 out vec3 vecBT;
 out vec3 vert_pos;
-out vec3 vert_uv;
+out vec2 vert_uv;
 out vec3 col;
 out vec3 modelN;
 
@@ -65,7 +65,7 @@ void main()
 	gl_Position = u_mvp * a_position;
 	
 	vert_pos = a_position.xyz;
-	vert_uv = vec3(a_uv.x, 1.0 - a_uv.y, 0.0);
+	vert_uv = vec2(a_uv.x, 1.0 - a_uv.y);
 	
 	vecT = normalize(mat3(u_mv) * a_tangent);
 	vecBT = normalize(mat3(u_mv) * a_bitangent);

@@ -138,7 +138,9 @@ class Window : public QWidget
         QPushButton* m_buttonCompNormals;   /*!< Button to recompute geometric normals */
         QPushButton* m_buttonCompTB;        /*!< Button to compute tangents and bitangents */
         QPushButton* m_buttonLapSmooth;     /*!< Button to compute Laplacian smoothing */
-        QHBoxLayout* m_smoothParamLayout;   /*!< Horizontal layout for Laplacian smoothing parameters */
+        QVBoxLayout* m_smoothParamLayout;   /*!< Vertical layout for Laplacian smoothing parameters */
+        QHBoxLayout* m_smoothIterLayout;    /*!< Horizontal layout for Laplacian smoothing iteration */
+        QHBoxLayout* m_smoothFactorLayout;  /*!< Horizontal layout for Laplacian smoothing factor */
         QSpinBox* m_nbIterSpinBox;          /*!< SpinBox to change number of iterations */
         QLabel* m_nbIterLabel;              /*!< Label for number of iterations */
         QDoubleSpinBox* m_factorSpinBox;    /*!< SpinBox to change smoothing factor */

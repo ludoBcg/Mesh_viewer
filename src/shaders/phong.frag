@@ -42,7 +42,7 @@ in vec3 vecV;
 in vec3 vecT;
 in vec3 vecBT;
 in vec3 vert_pos;
-in vec3 vert_uv;
+in vec2 vert_uv;
 in vec3 col;
 in vec3 modelN;
 

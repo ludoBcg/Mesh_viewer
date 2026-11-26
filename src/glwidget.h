@@ -65,6 +65,13 @@ public:
     */
     void saveMesh(QString _fileName);
 
+    /*!
+    * \fn createVAO
+    * \brief helper function to call VAO 
+    * assembly in a valid OpenGL context
+    */
+    void createVAO();
+
 signals:
     void clicked();
 
@@ -187,6 +194,7 @@ public:
         {
             // Load texture
             m_drawMesh->loadTex(_fileName.toStdString());
+            update();
         }
         else
             qCritical() << "[ERROR] Viewer::setTex: filename empty";
@@ -202,6 +210,7 @@ public:
         {
             // Load normal map
             m_drawMesh->loadNormalMap(_fileName.toStdString());
+            update();
         }
         else
             qCritical() << "[ERROR] Viewer::setNormalMap: filename empty";

@@ -293,8 +293,8 @@ void Window::buildVisDialogBox()
     m_specPowSpinBox->setMaximum(2048.0);
     m_specPowSpinBox->setSingleStep(0.5);
     m_specPowSpinBox->setValue(128.0);
-    m_specPowSpinBox->setFixedWidth(60);
-    m_specPowSpinBox->setFixedHeight(20);
+    m_specPowSpinBox->setFixedWidth(80);
+    m_specPowSpinBox->setFixedHeight(30);
     QObject::connect(m_specPowSpinBox, SIGNAL(valueChanged(double)), m_glViewer, SLOT(changeSpecPow(double)));
     m_specPowLayout->addWidget(m_specPowSpinBox);
     m_specPowLayout->setAlignment(Qt::AlignRight);
@@ -440,32 +440,38 @@ void Window::buildGeomDialogBox()
     m_boxGeomLayout->addWidget(m_buttonLapSmooth);
 
     // Smoothing parameters
-    m_smoothParamLayout = new QHBoxLayout;
+    m_smoothParamLayout = new QVBoxLayout;
+    m_smoothIterLayout = new QHBoxLayout;
+    m_nbIterLabel = new QLabel("Iterations");
+    m_nbIterLabel->setVisible(false);
+    m_smoothIterLayout->addWidget(m_nbIterLabel);
     m_nbIterSpinBox = new QSpinBox(this);
     m_nbIterSpinBox->setVisible(false);
     m_nbIterSpinBox->setMinimum(1);
     m_nbIterSpinBox->setMaximum(100);
     m_nbIterSpinBox->setSingleStep(1);
     m_nbIterSpinBox->setValue(1);
-    m_nbIterSpinBox->setFixedWidth(40);
-    m_nbIterSpinBox->setFixedHeight(20);
-    m_smoothParamLayout->addWidget(m_nbIterSpinBox);
-    m_nbIterLabel = new QLabel("Iterations");
-    m_nbIterLabel->setVisible(false);
-    m_smoothParamLayout->addWidget(m_nbIterLabel);
+    m_nbIterSpinBox->setFixedWidth(80);
+    m_nbIterSpinBox->setFixedHeight(30);
+    m_smoothIterLayout->addWidget(m_nbIterSpinBox);
+    m_smoothIterLayout->setAlignment(Qt::AlignRight);
+    m_smoothParamLayout->addLayout(m_smoothIterLayout);
+    m_smoothFactorLayout = new QHBoxLayout;
+    m_factorLabel = new QLabel("Factor");
+    m_factorLabel->setVisible(false);
+    m_smoothFactorLayout->addWidget(m_factorLabel);
     m_factorSpinBox = new QDoubleSpinBox(this);
     m_factorSpinBox->setVisible(false);
     m_factorSpinBox->setMinimum(0.1);
     m_factorSpinBox->setMaximum(1.0);
     m_factorSpinBox->setSingleStep(0.1);
     m_factorSpinBox->setValue(1.0);
-    m_factorSpinBox->setFixedWidth(45);
-    m_factorSpinBox->setFixedHeight(20);
-    m_smoothParamLayout->addWidget(m_factorSpinBox);
-    m_factorLabel = new QLabel("Factor");
-    m_factorLabel->setVisible(false);
-    m_smoothParamLayout->addWidget(m_factorLabel);
-    m_smoothParamLayout->setAlignment(Qt::AlignRight);
+    m_factorSpinBox->setFixedWidth(90);
+    m_factorSpinBox->setFixedHeight(30);
+    m_smoothFactorLayout->addWidget(m_factorSpinBox);
+    m_smoothFactorLayout->setAlignment(Qt::AlignRight);
+    m_smoothParamLayout->addLayout(m_smoothFactorLayout);
+    m_smoothParamLayout->setAlignment(Qt::AlignCenter);
     m_boxGeomLayout->addLayout(m_smoothParamLayout);
 
 
@@ -564,6 +570,8 @@ Window::~Window()
     delete m_nbIterLabel;
     delete m_factorSpinBox;
     delete m_factorLabel;
+    delete m_smoothFactorLayout;
+    delete m_smoothIterLayout;
     delete m_smoothParamLayout;
     delete m_buttonMeanCurv;
     delete m_buttonSurfVar;

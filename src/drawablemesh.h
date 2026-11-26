@@ -133,26 +133,11 @@ class DrawableMesh //: protected QOpenGLFunctions_3_3_Core
         +-------------------------------------------------------------------------------------------------------------*/
 
         /*!
-        * \fn createVAO
-        * \brief Create mesh VAO and VBOs, calling fillVAO().
-        * \param _triMesh : Mesh to update mesh VAO and VBOs from
-        */
-        void createVAO(std::shared_ptr<Mesh> _triMesh);
-
-        /*!
-        * \fn updateVAO
-        * \brief Update mesh VAO and VBOs, calling fillVAO().
-        * \param _triMesh : Mesh to update mesh VAO and VBOs from
-        */
-        void updateVAO(std::shared_ptr<Mesh> _triMesh);
-
-        /*!
-        * \fn createVAO
-        * \brief Fill mesh VAO and VBOs
+        * \fn buildVAO
+        * \brief Build mesh VAO and VBOs
         * \param _triMesh : Mesh to fill mesh VAO and VBOs from
-        * \param _create : true to init the VBOs and VAO, false to update them 
         */
-        void fillVAO(std::shared_ptr<Mesh> _triMesh, bool _create);
+        void buildVAO(std::shared_ptr<Mesh> _triMesh);
 
         /*!
         * \fn draw
@@ -232,17 +217,16 @@ class DrawableMesh //: protected QOpenGLFunctions_3_3_Core
         GLuint m_program;           /*!< handle of the program object (i.e. shaders) for shaded surface rendering */
         GLuint m_programWF;         /*!< handle of the program object (i.e. shaders) for wireframe rendering */
 
-        GLuint m_meshVAO;           /*!< mesh VAO (i.e. array in which the generated vertex array object names are stored) */
-        GLuint m_defaultVAO;        /*!< default VAO */
+        GLuint m_meshVAO = 0;       /*!< mesh VAO (i.e. array in which the generated vertex array object names are stored) */
 
-        GLuint m_vertexVBO;         /*!< name of vertex 3D coords VBO */
-        GLuint m_normalVBO;         /*!< name of normal vector VBO */
-        GLuint m_colorVBO;          /*!< name of rgb color VBO */
-        GLuint m_tangentVBO;        /*!< name of tangent vector VBO */
-        GLuint m_bitangentVBO;      /*!< name of bitangent vector VBO */
-        GLuint m_uvVBO;             /*!< name of UV coords VBO */
-        GLuint m_indexVBO;          /*!< name of index VBO */
-        GLuint m_facenormalVBO;     /*!< name of face normal VBO */
+        GLuint m_vertexVBO = 0;     /*!< name of vertex 3D coords VBO */
+        GLuint m_normalVBO = 0;     /*!< name of normal vector VBO */
+        GLuint m_colorVBO = 0;      /*!< name of rgb color VBO */
+        GLuint m_tangentVBO = 0;    /*!< name of tangent vector VBO */
+        GLuint m_bitangentVBO = 0;  /*!< name of bitangent vector VBO */
+        GLuint m_uvVBO = 0;         /*!< name of UV coords VBO */
+        GLuint m_indexVBO = 0;      /*!< name of index VBO */
+        GLuint m_facenormalVBO = 0; /*!< name of face normal VBO */
 
         int m_numVertices;          /*!< number of vertices in the VBOs */
         int m_numIndices;           /*!< number of indices in the index VBO */
