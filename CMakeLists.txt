@@ -1,5 +1,5 @@
 # check CMAKE version
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 4.0)
 
 # create project
 project(Mesh_viewer)
@@ -28,10 +28,17 @@ set(HEADERS
 	
 	
 # Add include directories
-include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src" )
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src")
 # Dependencies folder
 set(LIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../libs")
 include_directories(SYSTEM "${LIBS_DIR}")
+
+# Add shaders as non-compilable files
+file(GLOB_RECURSE SHADER_FILES CONFIGURE_DEPENDS 
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/*")
+set_source_files_properties(${SHADER_FILES}
+                            PROPERTIES HEADER_FILE_ONLY TRUE)
+
 
 
 ################################# EXTERNAL LIBS #################################
@@ -42,9 +49,9 @@ find_package(OpenMP)
 
 
 # QT 
-# OpenSource version 6.7.0 (used binaries installer for windows)
+# OpenSource version 6.12.0 (used binaries installer for windows)
 # https://www.qt.io/download-open-source
-set(CMAKE_PREFIX_PATH C:/Qt/6.7.0/msvc2019_64/lib/cmake)
+set(CMAKE_PREFIX_PATH "C:/Qt/6.12.0/msvc2022_64/lib/cmake")
 find_package(Qt6Widgets)
 find_package(Qt6OpenGLWidgets)
 set(CMAKE_AUTOMOC ON)
@@ -102,3 +109,22 @@ target_link_libraries(${PROJECT_NAME} OpenMP::OpenMP_CXX
 
 # Install executable
 install(TARGETS ${PROJECT_NAME} DESTINATION bin)
+
+# Add shaders directory
+target_sources(${PROJECT_NAME} PRIVATE ${SHADER_FILES})
+source_group("Shaders" FILES ${SHADER_FILES})
+
+# Qt DLLs deployment (Windows)
+if(WIN32)
+    # Find windeployqt.exe
+    find_program(WINDEPLOYQT_EXECUTABLE
+        		 NAMES windeployqt
+        		 HINTS "C:/Qt/6.12.0/msvc2022_64/bin"
+        		 REQUIRED)
+	# Deploy Qt dependencies after building
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+				       COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+				               --$<IF:$<CONFIG:Debug>,debug,release>
+				               "$<TARGET_FILE:${PROJECT_NAME}>"
+				       COMMENT "Deploying Qt DLLs and plugins...")
+endif()
