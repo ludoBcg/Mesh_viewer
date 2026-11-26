@@ -107,25 +107,25 @@ class DrawableMesh //: protected QOpenGLFunctions_3_3_Core
         inline void setUseMeshColFlag(bool useMeshCol) { m_useMeshCol = useMeshCol; }
 
         /*! \fn getAmbientFlag */
-        inline bool getAmbientFlag() { return m_useAmbient; }
+        inline bool getAmbientFlag() const { return m_useAmbient; }
         /*! \fn getDiffuseFlag */
-        inline bool getDiffuseFlag() { return m_useDiffuse; }
+        inline bool getDiffuseFlag() const { return m_useDiffuse; }
         /*! \fn getSpecularFlag */
-        inline bool getSpecularFlag() { return m_useSpecular; }
+        inline bool getSpecularFlag() const { return m_useSpecular; }
         /*! \fn getTexFlag */
-        inline bool getTexFlag() { return m_useTex; }
+        inline bool getTexFlag() const { return m_useTex; }
         /*! \fn getNormalMapFlag */
-        inline bool getNormalMapFlag() { return m_useNormalMap; }
+        inline bool getNormalMapFlag() const { return m_useNormalMap; }
         /*! \fn getShowNormalFlag */
-        inline bool getShowNormalFlag() { return m_showNormals; }
+        inline bool getShowNormalFlag() const { return m_showNormals; }
         /*! \fn getFlatShadingFlag */
-        inline bool getFlatShadingFlag() { return m_flatShading; }
+        inline bool getFlatShadingFlag() const { return m_flatShading; }
         /*! \fn getUseGammaCorrecFlag */
-        inline bool getUseGammaCorrecFlag() { return m_useGammaCorrec; }
+        inline bool getUseGammaCorrecFlag() const { return m_useGammaCorrec; }
         /*! \fn getUseFaceNormalsFlag */
-        inline bool getUseFaceNormalsFlag() { return m_useFaceNormals; }
+        inline bool getUseFaceNormalsFlag() const { return m_useFaceNormals; }
         /*! \fn getUseMeshColFlag */
-        inline bool getUseMeshColFlag() { return m_useMeshCol; }
+        inline bool getUseMeshColFlag() const { return m_useMeshCol; }
 
 
         /*------------------------------------------------------------------------------------------------------------+

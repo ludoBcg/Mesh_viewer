@@ -25,7 +25,7 @@
 QtMessageHandler originalHandler = nullptr;
 
 
-void logToFile(QtMsgType type, const QMessageLogContext& context, const QString& msg)
+static void logToFile(QtMsgType type, const QMessageLogContext& context, const QString& msg)
 {
     QString message = qFormatLogMessage(type, context, msg);
     static FILE* f = fopen("Mesh_viewer_log.txt", "w");

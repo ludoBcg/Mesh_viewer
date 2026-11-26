@@ -245,25 +245,25 @@ void TriMeshSoup::computeNormals()
         // 1. compute per-vertex normals by averaging the unnormalized face normals
         for (int i = 0; i < m_indices.size(); i += 3)
         {
-            vertexIndex0 = m_indices[i];
-            vertexIndex1 = m_indices[i + 1];
-            vertexIndex2 = m_indices[i + 2];
+            vertexIndex0 = m_indices.at(i);
+            vertexIndex1 = m_indices.at(i + 1);
+            vertexIndex2 = m_indices.at(i + 2);
 
             // compute current face normal
-            glm::vec3 faceNormal = glm::cross(m_vertices[vertexIndex1] - m_vertices[vertexIndex0], m_vertices[vertexIndex2] - m_vertices[vertexIndex0]);
+            glm::vec3 faceNormal = glm::cross(m_vertices.at(vertexIndex1) - m_vertices.at(vertexIndex0), m_vertices.at(vertexIndex2) - m_vertices.at(vertexIndex0));
             if (faceNormal != glm::vec3(0.0f))
                 faceNormal = glm::normalize(faceNormal);
 
             // add current face normal to adjacent vertices
-            m_normals[vertexIndex0] += faceNormal;
-            m_normals[vertexIndex1] += faceNormal;
-            m_normals[vertexIndex2] += faceNormal;
+            m_normals.at(vertexIndex0) += faceNormal;
+            m_normals.at(vertexIndex1) += faceNormal;
+            m_normals.at(vertexIndex2) += faceNormal;
         }
         #pragma omp parallel for
         for (int i = 0; i < m_normals.size(); i++)
         {
             // vertex normal is avg of adjacent faces' normals
-            m_normals[i] = glm::normalize(m_normals[i]);
+            m_normals.at(i) = glm::normalize(m_normals.at(i));
         }
     }
     else
@@ -275,17 +275,17 @@ void TriMeshSoup::computeNormals()
 
         for (int i = 0; i < m_indices.size(); i += 3) 
         {
-            vertexIndex0 = m_indices[i];
-            vertexIndex1 = m_indices[i + 1];
-            vertexIndex2 = m_indices[i + 2];
-            glm::vec3 faceNormal = glm::cross(m_vertices[vertexIndex1] - m_vertices[vertexIndex0],  m_vertices[vertexIndex2] - m_vertices[vertexIndex0]);
+            vertexIndex0 = m_indices.at(i);
+            vertexIndex1 = m_indices.at(i + 1);
+            vertexIndex2 = m_indices.at(i + 2);
+            glm::vec3 faceNormal = glm::cross(m_vertices.at(vertexIndex1) - m_vertices.at(vertexIndex0),  m_vertices.at(vertexIndex2) - m_vertices.at(vertexIndex0));
             if( faceNormal != glm::vec3(0.0f) )
                 faceNormal = glm::normalize(faceNormal);
 
             // add face normals
-            m_facenormals[vertexIndex0] = faceNormal;
-            m_facenormals[vertexIndex1] = faceNormal;
-            m_facenormals[vertexIndex2] = faceNormal;
+            m_facenormals.at(vertexIndex0) = faceNormal;
+            m_facenormals.at(vertexIndex1) = faceNormal;
+            m_facenormals.at(vertexIndex2) = faceNormal;
         }
     }
     
@@ -308,32 +308,32 @@ void TriMeshSoup::computeTB()
         //for each triangle
         for (int i = 0; i < m_indices.size(); i += 3)
         {
-            int vertexIndex0 = m_indices[i];
-            int vertexIndex1 = m_indices[i + 1];
-            int vertexIndex2 = m_indices[i + 2];
+            int vertexIndex0 = m_indices.at(i);
+            int vertexIndex1 = m_indices.at(i + 1);
+            int vertexIndex2 = m_indices.at(i + 2);
 
             glm::vec3 tangent, bitangent;
-            compTandBT( m_vertices[vertexIndex1] - m_vertices[vertexIndex0], 
-                        m_vertices[vertexIndex2] - m_vertices[vertexIndex0], 
-                        glm::vec3( m_texcoords[vertexIndex1].x,  m_texcoords[vertexIndex1].y, 0.0f ) - glm::vec3( m_texcoords[vertexIndex0].x,  m_texcoords[vertexIndex0].y, 0.0f ), 
-                        glm::vec3( m_texcoords[vertexIndex2].x,  m_texcoords[vertexIndex2].y, 0.0f ) - glm::vec3( m_texcoords[vertexIndex0].x,  m_texcoords[vertexIndex0].y, 0.0f ), 
+            compTandBT( m_vertices.at(vertexIndex1) - m_vertices.at(vertexIndex0), 
+                        m_vertices.at(vertexIndex2) - m_vertices.at(vertexIndex0), 
+                        glm::vec3( m_texcoords.at(vertexIndex1).x,  m_texcoords.at(vertexIndex1).y, 0.0f ) - glm::vec3( m_texcoords.at(vertexIndex0).x,  m_texcoords.at(vertexIndex0).y, 0.0f ), 
+                        glm::vec3( m_texcoords.at(vertexIndex2).x,  m_texcoords.at(vertexIndex2).y, 0.0f ) - glm::vec3( m_texcoords.at(vertexIndex0).x,  m_texcoords.at(vertexIndex0).y, 0.0f ), 
                         tangent, bitangent);
-            m_tangents[vertexIndex0] = tangent;
-            m_bitangents[vertexIndex0] = bitangent;
-            compTandBT( m_vertices[vertexIndex2] - m_vertices[vertexIndex1], 
-                        m_vertices[vertexIndex0] - m_vertices[vertexIndex1], 
-                        glm::vec3( m_texcoords[vertexIndex2].x,  m_texcoords[vertexIndex2].y, 0.0f ) - glm::vec3( m_texcoords[vertexIndex1].x,  m_texcoords[vertexIndex1].y, 0.0f ), 
-                        glm::vec3( m_texcoords[vertexIndex0].x,  m_texcoords[vertexIndex0].y, 0.0f ) - glm::vec3( m_texcoords[vertexIndex1].x,  m_texcoords[vertexIndex1].y, 0.0f ),
+            m_tangents.at(vertexIndex0) = tangent;
+            m_bitangents.at(vertexIndex0) = bitangent;
+            compTandBT( m_vertices.at(vertexIndex2) - m_vertices.at(vertexIndex1), 
+                        m_vertices.at(vertexIndex0) - m_vertices.at(vertexIndex1), 
+                        glm::vec3( m_texcoords.at(vertexIndex2).x,  m_texcoords.at(vertexIndex2).y, 0.0f ) - glm::vec3( m_texcoords.at(vertexIndex1).x,  m_texcoords.at(vertexIndex1).y, 0.0f ), 
+                        glm::vec3( m_texcoords.at(vertexIndex0).x,  m_texcoords.at(vertexIndex0).y, 0.0f ) - glm::vec3( m_texcoords.at(vertexIndex1).x,  m_texcoords.at(vertexIndex1).y, 0.0f ),
                         tangent, bitangent);
-            m_tangents[vertexIndex1] = tangent;
-            m_bitangents[vertexIndex1] = bitangent;
-            compTandBT( m_vertices[vertexIndex0] - m_vertices[vertexIndex2], 
-                        m_vertices[vertexIndex1] - m_vertices[vertexIndex2], 
-                        glm::vec3( m_texcoords[vertexIndex0].x,  m_texcoords[vertexIndex0].y, 0.0f ) - glm::vec3( m_texcoords[vertexIndex2].x,  m_texcoords[vertexIndex2].y, 0.0f ), 
-                        glm::vec3( m_texcoords[vertexIndex1].x,  m_texcoords[vertexIndex1].y, 0.0f ) - glm::vec3( m_texcoords[vertexIndex2].x,  m_texcoords[vertexIndex2].y, 0.0f ),
+            m_tangents.at(vertexIndex1) = tangent;
+            m_bitangents.at(vertexIndex1) = bitangent;
+            compTandBT( m_vertices.at(vertexIndex0) - m_vertices.at(vertexIndex2), 
+                        m_vertices.at(vertexIndex1) - m_vertices.at(vertexIndex2), 
+                        glm::vec3( m_texcoords.at(vertexIndex0).x,  m_texcoords.at(vertexIndex0).y, 0.0f ) - glm::vec3( m_texcoords.at(vertexIndex2).x,  m_texcoords.at(vertexIndex2).y, 0.0f ), 
+                        glm::vec3( m_texcoords.at(vertexIndex1).x,  m_texcoords.at(vertexIndex1).y, 0.0f ) - glm::vec3( m_texcoords.at(vertexIndex2).x,  m_texcoords.at(vertexIndex2).y, 0.0f ),
                         tangent, bitangent);
-            m_tangents[vertexIndex2] = tangent;
-            m_bitangents[vertexIndex2] = bitangent;
+            m_tangents.at(vertexIndex2) = tangent;
+            m_bitangents.at(vertexIndex2) = bitangent;
         }
         qInfo() << "[info] TriMeshSoup::computeTB: Tangents and Bitangents computed";
         m_TBComputed = true;
@@ -392,19 +392,19 @@ void TriMeshSoup::duplicateVertices()
     // duplicate vertices with all their attributes for each adjacent triangle
     for(unsigned int i=0; i<m_indices.size(); i++)
     {
-        m_vertices.push_back(temp_vertices[ m_indices[i] ]);
+        m_vertices.push_back(temp_vertices.at( m_indices.at(i) ));
 
         if(hasNormals)
-            m_normals.push_back(temp_normals[ m_indices[i] ]);
+            m_normals.push_back(temp_normals.at( m_indices.at(i) ));
 
         if(hasColors)
-            m_colors.push_back(temp_colors[ m_indices[i] ]);
+            m_colors.push_back(temp_colors.at( m_indices.at(i) ));
 
         if(hasUVs)
-            m_texcoords.push_back(temp_texcoords[ m_indices[i] ]);
+            m_texcoords.push_back(temp_texcoords.at( m_indices.at(i) ));
 
         // update indices
-        m_indices[i] = i;
+        m_indices.at(i) = i;
     }
 
     // clear temporary arrays
@@ -520,7 +520,7 @@ bool TriMeshSoup::importOBJ(const std::string &_filename)
                     if (visited.count(key) == 0) 
                     {
                         visited[key] = next_index++;
-                        m_vertices.push_back(vertices[vindex[i] - 1]);
+                        m_vertices.push_back(vertices.at(vindex[i] - 1));
                     }
                     m_indices.push_back(visited[key]);
                 }
@@ -533,8 +533,8 @@ bool TriMeshSoup::importOBJ(const std::string &_filename)
                     if (visited.count(key) == 0) 
                     {
                         visited[key] = next_index++;
-                        m_vertices.push_back(vertices[vindex[i] - 1]);
-                        m_texcoords.push_back( glm::vec2(texcoords[tindex[i] - 1].x, texcoords[tindex[i] - 1].y) );
+                        m_vertices.push_back(vertices.at(vindex[i] - 1));
+                        m_texcoords.push_back( glm::vec2(texcoords.at(tindex[i] - 1).x, texcoords.at(tindex[i] - 1).y) );
                     }
                     m_indices.push_back(visited[key]);
                 }
@@ -547,8 +547,8 @@ bool TriMeshSoup::importOBJ(const std::string &_filename)
                     if (visited.count(key) == 0) 
                     {
                         visited[key] = next_index++;
-                        m_vertices.push_back(vertices[vindex[i] - 1]);
-                        m_normals.push_back(normals[nindex[i] - 1]);
+                        m_vertices.push_back(vertices.at(vindex[i] - 1));
+                        m_normals.push_back(normals.at(nindex[i] - 1));
                     }
                     m_indices.push_back(visited[key]);
                 }
@@ -561,9 +561,9 @@ bool TriMeshSoup::importOBJ(const std::string &_filename)
                     if (visited.count(key) == 0) 
                     {
                         visited[key] = next_index++;
-                        m_vertices.push_back(vertices[vindex[i] - 1]);
-                        m_texcoords.push_back( glm::vec2(texcoords[tindex[i] - 1].x, texcoords[tindex[i] - 1].y) );
-                        m_normals.push_back(normals[nindex[i] - 1]);
+                        m_vertices.push_back(vertices.at(vindex[i] - 1));
+                        m_texcoords.push_back( glm::vec2(texcoords.at(tindex[i] - 1).x, texcoords.at(tindex[i] - 1).y) );
+                        m_normals.push_back(normals.at(nindex[i] - 1));
                     }
                     m_indices.push_back(visited[key]);
                 }
@@ -606,7 +606,7 @@ void TriMeshSoup::exportOBJ(const std::string &_filename)
     fprintf(file, "# %d vertices\n", static_cast<int>(m_vertices.size()) );
     for (i = 0; i <m_vertices.size(); i++) 
     {
-        fprintf(file, "v %f %f %f\n", m_vertices[i].x, m_vertices[i].y, m_vertices[i].z);
+        fprintf(file, "v %f %f %f\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z);
     }
 
     // Write normals
@@ -614,7 +614,7 @@ void TriMeshSoup::exportOBJ(const std::string &_filename)
     fprintf(file, "# %d normals\n", static_cast<int>(m_normals.size()) );
     for (i = 0; i <m_normals.size(); i++) 
     {
-        fprintf(file, "vn %f %f %f\n", m_normals[i].x, m_normals[i].y, m_normals[i].z);
+        fprintf(file, "vn %f %f %f\n", m_normals.at(i).x, m_normals.at(i).y, m_normals.at(i).z);
     }
 
     // Write texcoords
@@ -622,7 +622,7 @@ void TriMeshSoup::exportOBJ(const std::string &_filename)
     fprintf(file, "# %d texcoords\n", static_cast<int>(m_texcoords.size()) );
     for (i = 0; i <m_texcoords.size(); i++) 
     {
-        fprintf(file, "vt %f %f \n", m_texcoords[i].x, m_texcoords[i].y);
+        fprintf(file, "vt %f %f \n", m_texcoords.at(i).x, m_texcoords.at(i).y);
     }
 
     // Write facets (triangles)
@@ -631,9 +631,9 @@ void TriMeshSoup::exportOBJ(const std::string &_filename)
 
     for (i = 0; i <nb_triangles; i++) 
     {
-        int vertId0 = m_indices[ i * 3 ] + 1; // !! in wavefront files, vertex indices starts at 1
-        int vertId1 = m_indices[ i * 3 + 1 ] + 1;
-        int vertId2 = m_indices[ i * 3 + 2 ] + 1;
+        int vertId0 = m_indices.at( i * 3 ) + 1; // !! in wavefront files, vertex indices starts at 1
+        int vertId1 = m_indices.at(i * 3 + 1 ) + 1;
+        int vertId2 = m_indices.at(i * 3 + 2 ) + 1;
 
         if(m_texcoords.size() != 0 && m_normals.size() != 0)
             fprintf(file, "f %d/%d/%d %d/%d/%d %d/%d/%d \n", vertId0, vertId0, vertId0, vertId1, vertId1, vertId1, vertId2, vertId2, vertId2);
@@ -829,17 +829,17 @@ void TriMeshSoup::exportOFF(const std::string &_filename)
     for (unsigned int i = 0; i <m_vertices.size(); i++) 
     {
         if(hasColors)
-            fprintf(file, "%f %f %f %d %d %d\n", m_vertices[i].x, m_vertices[i].y, m_vertices[i].z,  (int)m_colors[i].x, (int)m_colors[i].y, (int)m_colors[i].z);
+            fprintf(file, "%f %f %f %d %d %d\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z,  (int)m_colors.at(i).x, (int)m_colors.at(i).y, (int)m_colors.at(i).z);
         else
-            fprintf(file, "%f %f %f\n", m_vertices[i].x, m_vertices[i].y, m_vertices[i].z);
+            fprintf(file, "%f %f %f\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z);
     }
   
     // Write facets (triangles)
     for (unsigned int i = 0; i <nb_triangles; i++) 
     {
-        int vertId0 = m_indices[ i * 3 ];
-        int vertId1 = m_indices[ i * 3 + 1 ];
-        int vertId2 = m_indices[ i * 3 + 2 ];
+        int vertId0 = m_indices.at( i * 3 );
+        int vertId1 = m_indices.at(i * 3 + 1 );
+        int vertId2 = m_indices.at(i * 3 + 2 );
 
         fprintf(file, "%d %d %d %d \n", 3, vertId0, vertId1, vertId2);
     }
@@ -1158,9 +1158,9 @@ void TriMeshSoup::exportPLY(const std::string &_filename)
     // Write facets (triangles)
     for (unsigned int i = 0; i <nb_triangles; i++) 
     {
-        int vertId0 = m_indices[ i * 3 ];
-        int vertId1 = m_indices[ i * 3 + 1 ];
-        int vertId2 = m_indices[ i * 3 + 2 ];
+        int vertId0 = m_indices.at( i * 3 );
+        int vertId1 = m_indices.at( i * 3 + 1 );
+        int vertId2 = m_indices.at( i * 3 + 2 );
 
         fprintf(file, "3 %d %d %d \n", vertId0, vertId1, vertId2);
     }
@@ -1294,9 +1294,9 @@ bool TriMeshSoup::importSTL(const std::string &_filename)
     for (int32_t i = 0; i < num_vertices; ++i)
     {
         glm::vec3 vertex;
-        vertex[0] = buffer_vertices[3 * i + 0];
-        vertex[1] = buffer_vertices[3 * i + 1];
-        vertex[2] = buffer_vertices[3 * i + 2];
+        vertex[0] = buffer_vertices.at( 3 * i + 0 );
+        vertex[1] = buffer_vertices.at( 3 * i + 1 );
+        vertex[2] = buffer_vertices.at( 3 * i + 2 );
         m_vertices.push_back(vertex);
 
         m_indices.push_back(i);
@@ -1309,9 +1309,9 @@ bool TriMeshSoup::importSTL(const std::string &_filename)
         for (int32_t i = 0; i < num_normals; ++i)
         { 
             glm::vec3 normal;
-            normal[0] = buffer_normals[3 * i + 0];
-            normal[1] = buffer_normals[3 * i + 1];
-            normal[2] = buffer_normals[3 * i + 2];
+            normal[0] = buffer_normals.at(3 * i + 0);
+            normal[1] = buffer_normals.at(3 * i + 1);
+            normal[2] = buffer_normals.at(3 * i + 2);
 
             // one normal per facet, duplicate it to get one normal per vertex
             m_normals.push_back( normal );
@@ -1325,8 +1325,8 @@ bool TriMeshSoup::importSTL(const std::string &_filename)
         m_normals.reserve(num_vertices);
         for (int32_t i = 0; i < num_vertices; i += 3)
         { 
-            glm::vec3 v01 = m_vertices[i + 1] - m_vertices[i];
-            glm::vec3 v02 = m_vertices[i + 2] - m_vertices[i];
+            glm::vec3 v01 = m_vertices.at(i + 1) - m_vertices.at(i);
+            glm::vec3 v02 = m_vertices.at(i + 2) - m_vertices.at(i);
             glm::vec3 normal = glm::normalize( (glm::cross(v01, v02)) );
             m_normals.push_back(normal);
             m_normals.push_back(normal);
@@ -1366,9 +1366,9 @@ void TriMeshSoup::exportSTL(const std::string &_filename)
 
     for (int i = 0; i < m_indices.size(); i += 3)
     {
-        const glm::vec3 &v1 = m_vertices[ m_indices[i + 0] ];
-        const glm::vec3 &v2 = m_vertices[ m_indices[i + 1] ];
-        const glm::vec3 &v3 = m_vertices[ m_indices[i + 2] ];
+        const glm::vec3 &v1 = m_vertices.at( m_indices.at(i + 0) );
+        const glm::vec3 &v2 = m_vertices.at( m_indices.at(i + 1) );
+        const glm::vec3 &v3 = m_vertices.at( m_indices.at(i + 2) );
 
         STL_TRIANGLE triangle;
         // face normal is set to zero
