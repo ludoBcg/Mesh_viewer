@@ -12,8 +12,8 @@ Uses [Qt](https://www.qt.io/) for GUI, and [OpenMesh](https://www.graphics.rwth-
 
 This project has been developed on Windows, using the following setup:
 
-* [VisualStudio 2022](https://visualstudio.microsoft.com) (community edition)
-* Qt 6.7.0, using the [Qt open source](https://www.qt.io/download-open-source) installer for Windows
+* [VisualStudio 2026](https://visualstudio.microsoft.com) (community edition)
+* Qt 6.12.0, see [libs](https://github.com/ludoBcg/libs#internal-dependencies) for details.
 * [CMake]( https://cmake.org/ )
 
 
@@ -38,9 +38,7 @@ External dependencies used for this project are:
 2. Open the solution, then set the *Mesh_viewer* project as startup project (right-click on the project in the solution explorer panel).
    In the project properties, go to *Configuration properties -> Debugging* and set the *Working directory* to *.\Release* or *.\Debug*, depending on your current configuration.
    
-3. Workaround for the *Could not find the Qt platform plugin "windows"* error for VisualStudio project:
-   Go to *C:\path\to\Qt\6.7.0\msvc2019_64\plugins* and copy the *platform* folder into your executable folder (same for the dlls located in *C:\path\to\Qt\6.7.0\msvc2019_64\bin*) 
-
+3. Qt DLLs (located in *C:\path\to\Qt\6.12.0\msvc2022_64\bin*) are automatically deployed alongside the executable.
 
 ![img2](img2.png)
 
