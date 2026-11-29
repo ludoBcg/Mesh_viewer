@@ -108,21 +108,21 @@ void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
     if(m_vertexVBO==0)
         glGenBuffers(1, &(m_vertexVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_vertexVBO);
-    size_t verticesNBytes = vertices.size() * sizeof(vertices[0]);
+    size_t verticesNBytes = vertices.size() * sizeof(vertices.front());
     glBufferData(GL_ARRAY_BUFFER, verticesNBytes, vertices.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for vertex normals
     if(m_normalVBO==0)
         glGenBuffers(1, &(m_normalVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
-    size_t normalsNBytes = normals.size() * sizeof(normals[0]);
+    size_t normalsNBytes = normals.size() * sizeof(normals.front());
     glBufferData(GL_ARRAY_BUFFER, normalsNBytes, normals.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for the element indices
     if(m_indexVBO==0)
         glGenBuffers(1, &(m_indexVBO));
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
-    auto indicesNBytes = indices.size() * sizeof(indices[0]);
+    auto indicesNBytes = indices.size() * sizeof(indices.front());
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesNBytes, indices.data(), GL_STATIC_DRAW);
 
 
@@ -132,12 +132,12 @@ void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
     glBindBuffer(GL_ARRAY_BUFFER, m_colorVBO);
     if(m_colorProvided)
     {
-        size_t colorsNBytes = colors.size() * sizeof(colors[0]);
+        size_t colorsNBytes = colors.size() * sizeof(colors.front());
         glBufferData(GL_ARRAY_BUFFER, colorsNBytes, colors.data(), GL_STATIC_DRAW);
     }
     else
     {
-        size_t colorsNBytes = 1.0f * sizeof(colors[0]);
+        size_t colorsNBytes = 1.0f * sizeof(colors.front());
         glBufferData(GL_ARRAY_BUFFER, colorsNBytes, nullptr, GL_STATIC_DRAW);
     }
 
@@ -148,12 +148,12 @@ void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
     glBindBuffer(GL_ARRAY_BUFFER, m_uvVBO);
     if(m_uvProvided) 
     {
-        size_t texcoordsNBytes = texcoords.size() * sizeof(texcoords[0]);
+        size_t texcoordsNBytes = texcoords.size() * sizeof(texcoords.front());
         glBufferData(GL_ARRAY_BUFFER, texcoordsNBytes, texcoords.data(), GL_STATIC_DRAW);
     }
     else
     {
-        size_t texcoordsNBytes = 1.0f * sizeof(texcoords[0]);
+        size_t texcoordsNBytes = 1.0f * sizeof(texcoords.front());
         glBufferData(GL_ARRAY_BUFFER, texcoordsNBytes, nullptr, GL_STATIC_DRAW);
     }
 
@@ -163,12 +163,12 @@ void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
     glBindBuffer(GL_ARRAY_BUFFER, m_tangentVBO);
     if(m_tangentProvided) 
     {
-        size_t tangentsNBytes = tangents.size() * sizeof(tangents[0]);
+        size_t tangentsNBytes = tangents.size() * sizeof(tangents.front());
         glBufferData(GL_ARRAY_BUFFER, tangentsNBytes, tangents.data(), GL_STATIC_DRAW);
     }
     else
     {
-        size_t tangentsNBytes = 1.0f * sizeof(tangents[0]);
+        size_t tangentsNBytes = 1.0f * sizeof(tangents.front());
         glBufferData(GL_ARRAY_BUFFER, tangentsNBytes, nullptr, GL_STATIC_DRAW);
     }
 
@@ -178,12 +178,12 @@ void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
     glBindBuffer(GL_ARRAY_BUFFER, m_bitangentVBO);
     if(m_bitangentProvided) 
     {
-        size_t bitangentsNBytes = bitangents.size() * sizeof(bitangents[0]);
+        size_t bitangentsNBytes = bitangents.size() * sizeof(bitangents.front());
         glBufferData(GL_ARRAY_BUFFER, bitangentsNBytes, bitangents.data(), GL_STATIC_DRAW);
     }
     else
     {
-        size_t bitangentsNBytes = 1.0f * sizeof(bitangents[0]);
+        size_t bitangentsNBytes = 1.0f * sizeof(bitangents.front());
         glBufferData(GL_ARRAY_BUFFER, bitangentsNBytes, nullptr, GL_STATIC_DRAW);
     }
 
@@ -193,12 +193,12 @@ void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
     glBindBuffer(GL_ARRAY_BUFFER, m_facenormalVBO);
     if(m_facenormalProvided)
     {
-        size_t facenormalsNBytes = facenormals.size() * sizeof(facenormals[0]);
+        size_t facenormalsNBytes = facenormals.size() * sizeof(facenormals.front());
         glBufferData(GL_ARRAY_BUFFER, facenormalsNBytes, facenormals.data(), GL_STATIC_DRAW);
     }
     else
     {
-        size_t facenormalsNBytes = 1.0f * sizeof(facenormals[0]);
+        size_t facenormalsNBytes = 1.0f * sizeof(facenormals.front());
         glBufferData(GL_ARRAY_BUFFER, facenormalsNBytes, nullptr, GL_STATIC_DRAW);
     }
 
@@ -240,8 +240,8 @@ void DrawableMesh::buildVAO(std::shared_ptr<Mesh> _triMesh)
     glBindVertexArray(0); // unbinds the VAO
 
     // Additional information required by draw calls
-    m_numVertices = static_cast<int>(vertices.size());
-    m_numIndices = static_cast<int>(indices.size());
+    m_numVertices = vertices.size();
+    m_numIndices = indices.size();
 
     // Clear temporary vectors
     vertices.clear();

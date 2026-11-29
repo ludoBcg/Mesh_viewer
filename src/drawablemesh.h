@@ -228,8 +228,8 @@ class DrawableMesh //: protected QOpenGLFunctions_3_3_Core
         GLuint m_indexVBO = 0;      /*!< name of index VBO */
         GLuint m_facenormalVBO = 0; /*!< name of face normal VBO */
 
-        int m_numVertices;          /*!< number of vertices in the VBOs */
-        int m_numIndices;           /*!< number of indices in the index VBO */
+        size_t m_numVertices = 0;   /*!< number of vertices in the VBOs */
+        size_t m_numIndices = 0;    /*!< number of indices in the index VBO */
 
         GLuint m_tex;               /*!< name of texture */
         GLuint m_normalMap;         /*!< name of normal map texture */
@@ -238,7 +238,7 @@ class DrawableMesh //: protected QOpenGLFunctions_3_3_Core
         GLuint m_ambientMap;        /*!< name of ambient map texture */
         GLuint m_cubeMap;           /*!< name of cube map texture */
 
-        float m_specPow;            /*!< specular power */
+        float m_specPow = 0.0f;     /*!< specular power */
 
         glm::vec3 m_ambientColor;   /*!< ambient color */
         glm::vec3 m_diffuseColor;   /*!< diffuse color */

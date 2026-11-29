@@ -15,7 +15,7 @@
 #include <QApplication>
 #include <QSurfaceFormat>
 
-#include <stdio.h>
+#include <cstdio>
 #include <stdlib.h>
 
 
@@ -28,8 +28,8 @@ QtMessageHandler originalHandler = nullptr;
 static void logToFile(QtMsgType type, const QMessageLogContext& context, const QString& msg)
 {
     QString message = qFormatLogMessage(type, context, msg);
-    static FILE* f = fopen("Mesh_viewer_log.txt", "w");
-    fprintf(f, "%s\n", qPrintable(message));
+    static std::FILE* f = std::fopen("Mesh_viewer_log.txt", "w");
+    std::fprintf(f, "%s\n", qPrintable(message));
     fflush(f);
 
     if (originalHandler)

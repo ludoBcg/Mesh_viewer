@@ -131,6 +131,7 @@ void GLWidget::loadTriMeshSoup(QString _fileName)
         // Load mesh
         m_triMesh = std::make_shared<TriMeshSoup>();
         m_triMesh->readFile(_fileName.toStdString());
+        m_drawMesh->setFlatShadingFlag(false);
 
         createVAO();
 
@@ -151,6 +152,7 @@ void GLWidget::loadTriMeshHE(QString _fileName)
         // Load mesh
         m_triMesh = std::make_shared<TriMeshHE>(true, true, true, true);
         m_triMesh->readFile(_fileName.toStdString());
+        m_drawMesh->setFlatShadingFlag(false);
 
         createVAO();
 

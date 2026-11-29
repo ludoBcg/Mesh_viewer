@@ -15,7 +15,6 @@
 
 
 TriMeshSoup::TriMeshSoup() : Mesh()
-    , m_isVertDuplicated(false)
 {}
 
 
@@ -136,6 +135,8 @@ void TriMeshSoup::getFaceNormals(std::vector<glm::vec3>& _facenormals)
 bool TriMeshSoup::readFile(const std::string& _filename)
 {
     this->clear();
+    m_isVertDuplicated = false;
+
     if(_filename.substr(_filename.find_last_of(".") + 1) == "obj")
     {
         importOBJ(_filename);
@@ -206,14 +207,11 @@ void TriMeshSoup::computeAABB()
         glm::vec3 min = m_vertices[0];
         glm::vec3 max = m_vertices[0];
 
-        for (auto it_v = m_vertices.begin(); it_v != m_vertices.end(); it_v++)
+        for (auto it_v = m_vertices.begin()+1; it_v != m_vertices.end(); ++it_v)
         {
-            if((*it_v).x < min.x) { min.x = (*it_v).x; }
-            if((*it_v).y < min.y) { min.y = (*it_v).y; }
-            if((*it_v).z < min.z) { min.z = (*it_v).z; }
-            if((*it_v).x > max.x) { max.x = (*it_v).x; }
-            if((*it_v).y > max.y) { max.y = (*it_v).y; }
-            if((*it_v).z > max.z) { max.z = (*it_v).z; }
+            // Uses GLM's component-wise min and max
+            min = glm::min(min, *it_v);
+            max = glm::max(max, *it_v);
         }
         m_bBoxMin = min;
         m_bBoxMax = max;
@@ -243,7 +241,7 @@ void TriMeshSoup::computeNormals()
         m_normals.resize(m_vertices.size(), glm::vec3(0.0f, 0.0f, 0.0f));
 
         // 1. compute per-vertex normals by averaging the unnormalized face normals
-        for (int i = 0; i < m_indices.size(); i += 3)
+        for (std::size_t i = 0; i < m_indices.size(); i += 3)
         {
             vertexIndex0 = m_indices.at(i);
             vertexIndex1 = m_indices.at(i + 1);
@@ -273,7 +271,7 @@ void TriMeshSoup::computeNormals()
         m_facenormals.clear();
         m_facenormals.resize(m_vertices.size(), glm::vec3(0.0f, 0.0f, 0.0f));
 
-        for (int i = 0; i < m_indices.size(); i += 3) 
+        for (std::size_t i = 0; i < m_indices.size(); i += 3) 
         {
             vertexIndex0 = m_indices.at(i);
             vertexIndex1 = m_indices.at(i + 1);
@@ -306,7 +304,7 @@ void TriMeshSoup::computeTB()
         m_tangents.resize( m_normals.size() );
         m_bitangents.resize( m_normals.size() );
         //for each triangle
-        for (int i = 0; i < m_indices.size(); i += 3)
+        for (std::size_t i = 0; i < m_indices.size(); i += 3)
         {
             int vertexIndex0 = m_indices.at(i);
             int vertexIndex1 = m_indices.at(i + 1);
@@ -390,7 +388,7 @@ void TriMeshSoup::duplicateVertices()
 
 
     // duplicate vertices with all their attributes for each adjacent triangle
-    for(unsigned int i=0; i<m_indices.size(); i++)
+    for(std::size_t i=0; i<m_indices.size(); i++)
     {
         m_vertices.push_back(temp_vertices.at( m_indices.at(i) ));
 
@@ -514,58 +512,58 @@ bool TriMeshSoup::importOBJ(const std::string &_filename)
         {
             if (std::sscanf(line.c_str(), "f %d %d %d", &vindex[0], &vindex[1], &vindex[2]) == 3) 
             {
-                for (unsigned i = 0; i < 3; ++i) 
+                for (unsigned int i = 0; i < 3; ++i) 
                 {
                     key = glm::uvec3(vindex[i], 0, 0);
                     if (visited.count(key) == 0) 
                     {
-                        visited[key] = next_index++;
+                        visited.emplace(key, next_index++);
                         m_vertices.push_back(vertices.at(vindex[i] - 1));
                     }
-                    m_indices.push_back(visited[key]);
+                    m_indices.push_back(visited.at(key));
                 }
             }
             else if (std::sscanf(line.c_str(), "f %d/%d %d/%d %d/%d", &vindex[0], &tindex[0], &vindex[1], &tindex[1], &vindex[2], &tindex[2]) == 6) 
             {
-                for (unsigned i = 0; i < 3; ++i) 
+                for (unsigned int i = 0; i < 3; ++i) 
                 {
                     key = glm::uvec3(vindex[i], tindex[i], 0);
                     if (visited.count(key) == 0) 
                     {
-                        visited[key] = next_index++;
+                        visited.emplace(key, next_index++);
                         m_vertices.push_back(vertices.at(vindex[i] - 1));
                         m_texcoords.push_back( glm::vec2(texcoords.at(tindex[i] - 1).x, texcoords.at(tindex[i] - 1).y) );
                     }
-                    m_indices.push_back(visited[key]);
+                    m_indices.push_back(visited.at(key));
                 }
             }
             else if (std::sscanf(line.c_str(), "f %d//%d %d//%d %d//%d", &vindex[0], &nindex[0], &vindex[1], &nindex[1], &vindex[2], &nindex[2]) == 6) 
             {
-                for (unsigned i = 0; i < 3; ++i) 
+                for (unsigned int i = 0; i < 3; ++i) 
                 {
                     key = glm::uvec3(vindex[i], nindex[i], 0);
                     if (visited.count(key) == 0) 
                     {
-                        visited[key] = next_index++;
+                        visited.emplace(key, next_index++);
                         m_vertices.push_back(vertices.at(vindex[i] - 1));
                         m_normals.push_back(normals.at(nindex[i] - 1));
                     }
-                    m_indices.push_back(visited[key]);
+                    m_indices.push_back(visited.at(key));
                 }
             }
             else if(std::sscanf(line.c_str(), "f %d/%d/%d %d/%d/%d %d/%d/%d", &vindex[0], &tindex[0], &nindex[0], &vindex[1], &tindex[1], &nindex[1], &vindex[2], &tindex[2], &nindex[2]) == 9) 
             {
-                for(unsigned i = 0; i < 3; ++i) 
+                for(unsigned int i = 0; i < 3; ++i) 
                 {
                     key = glm::uvec3(vindex[i], tindex[i], nindex[i]);
                     if (visited.count(key) == 0) 
                     {
-                        visited[key] = next_index++;
+                        visited.emplace(key, next_index++);
                         m_vertices.push_back(vertices.at(vindex[i] - 1));
                         m_texcoords.push_back( glm::vec2(texcoords.at(tindex[i] - 1).x, texcoords.at(tindex[i] - 1).y) );
                         m_normals.push_back(normals.at(nindex[i] - 1));
                     }
-                    m_indices.push_back(visited[key]);
+                    m_indices.push_back(visited.at(key));
                 }
             }
         }
@@ -582,52 +580,54 @@ bool TriMeshSoup::importOBJ(const std::string &_filename)
 }
 
 
-void TriMeshSoup::exportOBJ(const std::string &_filename)
+bool TriMeshSoup::exportOBJ(const std::string &_filename)
 {
     // Open the file
-    FILE* file = fopen(_filename.c_str(), "w");
+    std::FILE* file = std::fopen(_filename.c_str(), "w");
     if( !file) 
     {
         qCritical() << " [ERROR] TriMeshSoup::exportOBJ: Cannot open file to write" << _filename;
+        return false;
     }
 
     unsigned int nb_triangles = static_cast<unsigned int>(m_indices.size()) / 3;
     if( m_indices.size() % 3 != 0)
     {
         qCritical() << " [ERROR] TriMeshSoup::exportOBJ: Number of vertices is not a multiple of 3";
+        return false;
     }
 
     unsigned int i;
 
-    fprintf(file, "# generated by Mesh_viewer\n" );
+    std::fprintf(file, "# generated by Mesh_viewer\n" );
 
     // Write vertices
-    fprintf(file, "\n");
-    fprintf(file, "# %d vertices\n", static_cast<int>(m_vertices.size()) );
+    std::fprintf(file, "\n");
+    std::fprintf(file, "# %d vertices\n", static_cast<int>(m_vertices.size()) );
     for (i = 0; i <m_vertices.size(); i++) 
     {
-        fprintf(file, "v %f %f %f\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z);
+        std::fprintf(file, "v %f %f %f\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z);
     }
 
     // Write normals
-    fprintf(file, "\n");
-    fprintf(file, "# %d normals\n", static_cast<int>(m_normals.size()) );
+    std::fprintf(file, "\n");
+    std::fprintf(file, "# %d normals\n", static_cast<int>(m_normals.size()) );
     for (i = 0; i <m_normals.size(); i++) 
     {
-        fprintf(file, "vn %f %f %f\n", m_normals.at(i).x, m_normals.at(i).y, m_normals.at(i).z);
+        std::fprintf(file, "vn %f %f %f\n", m_normals.at(i).x, m_normals.at(i).y, m_normals.at(i).z);
     }
 
     // Write texcoords
-    fprintf(file, "\n");
-    fprintf(file, "# %d texcoords\n", static_cast<int>(m_texcoords.size()) );
+    std::fprintf(file, "\n");
+    std::fprintf(file, "# %d texcoords\n", static_cast<int>(m_texcoords.size()) );
     for (i = 0; i <m_texcoords.size(); i++) 
     {
-        fprintf(file, "vt %f %f \n", m_texcoords.at(i).x, m_texcoords.at(i).y);
+        std::fprintf(file, "vt %f %f \n", m_texcoords.at(i).x, m_texcoords.at(i).y);
     }
 
     // Write facets (triangles)
-    fprintf(file, "\n");
-    fprintf(file, "# %d faces (triangles)\n", nb_triangles );
+    std::fprintf(file, "\n");
+    std::fprintf(file, "# %d faces (triangles)\n", nb_triangles );
 
     for (i = 0; i <nb_triangles; i++) 
     {
@@ -636,14 +636,17 @@ void TriMeshSoup::exportOBJ(const std::string &_filename)
         int vertId2 = m_indices.at(i * 3 + 2 ) + 1;
 
         if(m_texcoords.size() != 0 && m_normals.size() != 0)
-            fprintf(file, "f %d/%d/%d %d/%d/%d %d/%d/%d \n", vertId0, vertId0, vertId0, vertId1, vertId1, vertId1, vertId2, vertId2, vertId2);
+            std::fprintf(file, "f %d/%d/%d %d/%d/%d %d/%d/%d \n", vertId0, vertId0, vertId0, vertId1, vertId1, vertId1, vertId2, vertId2, vertId2);
         else if(m_texcoords.size() != 0 || m_normals.size() != 0)
-            fprintf(file, "f %d//%d %d//%d %d//%d \n", vertId0, vertId0, vertId1, vertId1, vertId2, vertId2);
+            std::fprintf(file, "f %d//%d %d//%d %d//%d \n", vertId0, vertId0, vertId1, vertId1, vertId2, vertId2);
         else
-            fprintf(file, "f %d %d %d \n", vertId0, vertId1, vertId2);
+            std::fprintf(file, "f %d %d %d \n", vertId0, vertId1, vertId2);
     }
 
-    fclose(file);
+    const bool write_ok = (std::ferror(file) == 0);
+    const bool close_ok = (std::fclose(file) == 0);
+    
+    return write_ok && close_ok;
 }
 
 
@@ -795,19 +798,21 @@ bool TriMeshSoup::importOFF(const std::string &_filename)
 }
 
 
-void TriMeshSoup::exportOFF(const std::string &_filename)
+bool TriMeshSoup::exportOFF(const std::string &_filename)
 {
     // Open the file
-    FILE* file = fopen(_filename.c_str(), "w");
+    std::FILE* file = std::fopen(_filename.c_str(), "w");
     if( !file) 
     {
         qCritical() << "[ERROR] TriMeshSoup::exportOFF: Cannot open file to write" << _filename;
+        return false;
     }
 
     unsigned int nb_triangles = static_cast<unsigned int>(m_indices.size()) / 3;
     if( m_indices.size() % 3 != 0)
     {
         qCritical() << "[ERROR] TriMeshSoup::exportOFF: Number of vertices is not a multiple of 3";
+        return false;
     }
 
     bool hasColors = ( m_colors.size() == m_vertices.size() );
@@ -817,34 +822,37 @@ void TriMeshSoup::exportOFF(const std::string &_filename)
     {
         // colors: [0;1] -> [0;255]
         std::transform(m_colors.begin(), m_colors.end(), m_colors.begin(), [](glm::vec3 &_c){ return _c * 256.0f; });
-        fprintf(file, "COFF\n");
+        std::fprintf(file, "COFF\n");
     }
     else
-        fprintf(file, "OFF\n");
+        std::fprintf(file, "OFF\n");
 
 
-    fprintf(file, "%d %d %d\n", static_cast<int>(m_vertices.size()), nb_triangles, 0 );
+    std::fprintf(file, "%d %d %d\n", static_cast<int>(m_vertices.size()), nb_triangles, 0 );
 
     // Write vertices
-    for (unsigned int i = 0; i <m_vertices.size(); i++) 
+    for (std::size_t i = 0; i <m_vertices.size(); i++) 
     {
         if(hasColors)
-            fprintf(file, "%f %f %f %d %d %d\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z,  (int)m_colors.at(i).x, (int)m_colors.at(i).y, (int)m_colors.at(i).z);
+            std::fprintf(file, "%f %f %f %d %d %d\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z,  (int)m_colors.at(i).x, (int)m_colors.at(i).y, (int)m_colors.at(i).z);
         else
-            fprintf(file, "%f %f %f\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z);
+            std::fprintf(file, "%f %f %f\n", m_vertices.at(i).x, m_vertices.at(i).y, m_vertices.at(i).z);
     }
   
     // Write facets (triangles)
-    for (unsigned int i = 0; i <nb_triangles; i++) 
+    for (std::size_t i = 0; i <nb_triangles; i++) 
     {
-        int vertId0 = m_indices.at( i * 3 );
-        int vertId1 = m_indices.at(i * 3 + 1 );
-        int vertId2 = m_indices.at(i * 3 + 2 );
+        int vertId0 = m_indices.at(i * 3);
+        int vertId1 = m_indices.at(i * 3 + 1);
+        int vertId2 = m_indices.at(i * 3 + 2);
 
-        fprintf(file, "%d %d %d %d \n", 3, vertId0, vertId1, vertId2);
+        std::fprintf(file, "%d %d %d %d \n", 3, vertId0, vertId1, vertId2);
     }
 
-    fclose(file);
+    const bool write_ok = (std::ferror(file) == 0);
+    const bool close_ok = (std::fclose(file) == 0);
+    
+    return write_ok && close_ok;
 }
 
 
@@ -1088,70 +1096,72 @@ bool TriMeshSoup::importPLY(const std::string &_filename)
 
 
 // export ascii
-void TriMeshSoup::exportPLY(const std::string &_filename)
+bool TriMeshSoup::exportPLY(const std::string &_filename)
 {
     // Open the file
-    FILE* file = fopen(_filename.c_str(), "w");
+    std::FILE* file = std::fopen(_filename.c_str(), "w");
     if( !file) 
     {
         qCritical() << "[ERROR] TriMeshSoup::exportPLY: Cannot open file to write" << _filename;
+        return false;
     }
 
     unsigned int nb_triangles = static_cast<unsigned int>(m_indices.size()) / 3;
     if( m_indices.size() % 3 != 0)
     {
         qCritical() << "[ERROR] TriMeshSoup::exportPLY: Number of vertices is not a multiple of 3";
+        return false;
     }
 
     bool hasColors = ( m_colors.size() == m_vertices.size() );
     bool hasNormals = ( m_normals.size() == m_vertices.size() );
 
     // Write header
-    fprintf(file, "ply\n");
-    fprintf(file, "format ascii 1.0\n");
-    fprintf(file, "comment generated by Mesh_viewer\n");
+    std::fprintf(file, "ply\n");
+    std::fprintf(file, "format ascii 1.0\n");
+    std::fprintf(file, "comment generated by Mesh_viewer\n");
 
     // write vertex properties
-    fprintf(file, "element vertex %d\n", static_cast<int>(m_vertices.size()) );
-    fprintf(file, "property float x\n");
-    fprintf(file, "property float y\n");
-    fprintf(file, "property float z\n");
+    std::fprintf(file, "element vertex %d\n", static_cast<int>(m_vertices.size()) );
+    std::fprintf(file, "property float x\n");
+    std::fprintf(file, "property float y\n");
+    std::fprintf(file, "property float z\n");
 
     if(hasNormals)
     {
-        fprintf(file, "property float nx\n");
-        fprintf(file, "property float ny\n");
-        fprintf(file, "property float nz\n");
+        std::fprintf(file, "property float nx\n");
+        std::fprintf(file, "property float ny\n");
+        std::fprintf(file, "property float nz\n");
     }
     if(hasColors)
     {
         // colors: [0;1] -> [0;255]
         std::transform(m_colors.begin(), m_colors.end(), m_colors.begin(), [](glm::vec3 &_c){ return _c * 256.0f; });
-        fprintf(file, "property uchar red\n");
-        fprintf(file, "property uchar green\n");
-        fprintf(file, "property uchar blue\n");
-        fprintf(file, "property uchar alpha\n");
+        std::fprintf(file, "property uchar red\n");
+        std::fprintf(file, "property uchar green\n");
+        std::fprintf(file, "property uchar blue\n");
+        std::fprintf(file, "property uchar alpha\n");
     }
 
     // write face properties
-    fprintf(file, "element face %d\n", (int)(m_indices.size() / 3) );
-    fprintf(file, "property list uchar int vertex_indices\n");
+    std::fprintf(file, "element face %d\n", (int)(m_indices.size() / 3) );
+    std::fprintf(file, "property list uchar int vertex_indices\n");
 
     // end header
-    fprintf(file, "end_header\n");
+    std::fprintf(file, "end_header\n");
 
 
     // Write vertices
     for (unsigned int i = 0; i <m_vertices.size(); i++) 
     {
-        fprintf(file, "%f %f %f ", m_vertices[i].x, m_vertices[i].y, m_vertices[i].z);
+        std::fprintf(file, "%f %f %f ", m_vertices[i].x, m_vertices[i].y, m_vertices[i].z);
 
         if(hasNormals)
-            fprintf(file, "%f %f %f ", m_normals[i].x, m_normals[i].y, m_normals[i].z);
+            std::fprintf(file, "%f %f %f ", m_normals[i].x, m_normals[i].y, m_normals[i].z);
         if(hasColors)
-            fprintf(file, "%d %d %d 255", (int)m_colors[i].x, (int)m_colors[i].y, (int)m_colors[i].z);
+            std::fprintf(file, "%d %d %d 255", (int)m_colors[i].x, (int)m_colors[i].y, (int)m_colors[i].z);
 
-        fprintf(file, "\n");
+        std::fprintf(file, "\n");
         
     }
   
@@ -1162,14 +1172,17 @@ void TriMeshSoup::exportPLY(const std::string &_filename)
         int vertId1 = m_indices.at( i * 3 + 1 );
         int vertId2 = m_indices.at( i * 3 + 2 );
 
-        fprintf(file, "3 %d %d %d \n", vertId0, vertId1, vertId2);
+        std::fprintf(file, "3 %d %d %d \n", vertId0, vertId1, vertId2);
     }
 
-    fclose(file);
+    const bool write_ok = (std::ferror(file) == 0);
+    const bool close_ok = (std::fclose(file) == 0);
+    
+    return write_ok && close_ok;
 }
 
 
-void TriMeshSoup::readSTLAscii(FILE * const _file, std::vector<float> * const _vertex_data,  std::vector<float> * const _normal_data)
+void TriMeshSoup::readSTLAscii(std::FILE * const _file, std::vector<float> * const _vertex_data,  std::vector<float> * const _normal_data)
 {
     assert( _file );
     assert( _vertex_data );
@@ -1207,7 +1220,7 @@ void TriMeshSoup::readSTLAscii(FILE * const _file, std::vector<float> * const _v
 }
 
 
-void TriMeshSoup::readSTLBinary(FILE * const _file, std::vector<float> * const _vertex_data)
+void TriMeshSoup::readSTLBinary(std::FILE * const _file, std::vector<float> * const _vertex_data)
 { 
     assert( _file );
     assert( _vertex_data );
@@ -1242,28 +1255,29 @@ void TriMeshSoup::readSTLBinary(FILE * const _file, std::vector<float> * const _
 //
 bool TriMeshSoup::readSTL(const std::string &_filename, std::vector<float> * const _vertex_data, std::vector<float> * const _normal_data)
 {
-    FILE *file = std::fopen( _filename.c_str(), "rb" );
-    if ( file ) 
+    std::FILE *file = std::fopen( _filename.c_str(), "rb" );
+    if( !file) 
     {
-        uint8_t buf[ 5 ];
-        std::fread( buf, sizeof( uint8_t ), 5, file );
-        std::rewind( file );
-        if ( 0 == std::strncmp( "solid", (const char *)buf, 5 ) ) 
-        {
-            readSTLAscii( file, _vertex_data, _normal_data );
-        }
-        else 
-        {
-            readSTLBinary( file, _vertex_data );
-        }
-        std::fclose( file );
+        qCritical() << "[ERROR] TriMeshSoup::readSTL: Cannot open file" << _filename;
+        return false;
+    }
+
+    uint8_t buf[ 5 ];
+    std::fread( buf, sizeof( uint8_t ), 5, file );
+    std::rewind( file );
+    if ( 0 == std::strncmp( "solid", (const char *)buf, 5 ) ) 
+    {
+        readSTLAscii( file, _vertex_data, _normal_data );
     }
     else 
     {
-        qCritical() << "[ERROR] TriMeshSoup::readSTL: Cannot open file " << _filename;
-        return false;
+        readSTLBinary( file, _vertex_data );
     }
-    return true;
+
+    const bool write_ok = (std::ferror(file) == 0);
+    const bool close_ok = (std::fclose(file) == 0);
+    
+    return write_ok && close_ok;
 }
 
 
@@ -1338,10 +1352,13 @@ bool TriMeshSoup::importSTL(const std::string &_filename)
 }
 
 
-void TriMeshSoup::exportSTL(const std::string &_filename)
+bool TriMeshSoup::exportSTL(const std::string &_filename)
 {
     if( m_vertices.empty() || m_indices.empty() )
+    {
         qCritical() << "[ERROR] TriMeshSoup::exportSTL: empty data";
+        return false;
+    }
 
     struct STL_TRIANGLE
     {
@@ -1355,10 +1372,11 @@ void TriMeshSoup::exportSTL(const std::string &_filename)
     std::uint8_t header[80] = "Exported STL";
     std::uint32_t num_triangles = static_cast<uint32_t>(m_indices.size()) / 3;
 
-    FILE *file = std::fopen(_filename.c_str(), "wb+");
+    std::FILE *file = std::fopen(_filename.c_str(), "wb+");
     if( !file) 
     {
         qCritical() << "[ERROR] TriMeshSoup::exportSTL: Cannot open file to write" << _filename;
+        return false;
     }
 
     std::fwrite(&header[0], sizeof(header), 1, file);
@@ -1381,7 +1399,10 @@ void TriMeshSoup::exportSTL(const std::string &_filename)
         size_t triangleNBytes = 50;  // Actual size without padding
         std::fwrite(&triangle, triangleNBytes, 1, file);
     }
-    std::fclose(file);
+    const bool write_ok = (std::ferror(file) == 0);
+    const bool close_ok = (std::fclose(file) == 0);
+    
+    return write_ok && close_ok;
 }
 
 

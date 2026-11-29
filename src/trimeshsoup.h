@@ -164,7 +164,7 @@ class TriMeshSoup : public Mesh
 
         std::vector<glm::vec3> m_facenormals;   /*!< face normak vectors array (3D coords) */
 
-        bool m_isVertDuplicated;                /*!< flag if vertices have been duplicated */
+        bool m_isVertDuplicated = false;        /*!< flag if vertices have been duplicated */
 
         /*------------------------------------------------------------------------------------------------------------+
         |                                               OTHER METHODS                                                 |
@@ -174,6 +174,7 @@ class TriMeshSoup : public Mesh
         * \fn importOBJ
         * \brief read OBJ file
         * \param _filename: name of file
+        * \return true if successful
         */
         bool importOBJ(const std::string &_filename);
 
@@ -183,13 +184,15 @@ class TriMeshSoup : public Mesh
         *        BEWARE: This is a dummy writing of the attribute vectors.
         *                The normals and UVs (if they exist) are duplicated for each vertex and are written as it is.
         * \param _filename: name of file to write
+        * \return true if successful
         */
-        void exportOBJ(const std::string &_filename);
+        bool exportOBJ(const std::string &_filename);
 
         /*!
         * \fn importOFF
         * \brief read OFF file
         * \param _filename: name of file
+        * \return true if successful
         */
         bool importOFF(const std::string &_filename);
 
@@ -197,13 +200,15 @@ class TriMeshSoup : public Mesh
         * \fn exportOFF
         * \brief Writes the mesh into a file, using the OFF format.
         * \param _filename: name of file to write
+        * \return true if successful
         */
-        void exportOFF(const std::string &_filename);
+        bool exportOFF(const std::string &_filename);
 
         /*!
         * \fn importPLY
         * \brief read PLY file
         * \param _filename: name of file
+        * \return true if successful
         */
         bool importPLY(const std::string &_filename);
 
@@ -211,15 +216,16 @@ class TriMeshSoup : public Mesh
         * \fn exportPLY
         * \brief Writes the mesh into a file, using the PLY format.
         * \param _filename: name of file to write
+        * \return true if successful
         */
-        void exportPLY(const std::string &_filename);
+        bool exportPLY(const std::string &_filename);
 
         /*!
         * \fn importSTL
         * \brief Create a mesh by reading an STL file ( calling readSTL() ) and filling trimesh with the data.
         *        Check if the file is ASCII or binary and calls the appropriate function ( i.e. either readSTLAscii() or readSTLBinary() ).
         * \param _filename: name of file to read
-        * \return true if the file can be opened, false if not
+        * \return true if successful
         */
         bool importSTL(const std::string &_filename);
 
@@ -232,7 +238,7 @@ class TriMeshSoup : public Mesh
         * \param _vertex_data: vertex 3D position buffer to fill
         * \param _normal_data: normals buffer to fill
         */
-        void readSTLAscii(FILE * const _file, std::vector<float> * const _vertex_data,  std::vector<float> * const _normal_data);
+        void readSTLAscii(std::FILE * const _file, std::vector<float> * const _vertex_data,  std::vector<float> * const _normal_data);
 
         /*!
         * \fn readSTLBinary
@@ -242,7 +248,7 @@ class TriMeshSoup : public Mesh
         * \param _file: file to read
         * \param _vertex_data: vertex 3D position buffer to fill
         */
-        void readSTLBinary(FILE * const _file, std::vector<float> * const _vertex_data);
+        void readSTLBinary(std::FILE * const _file, std::vector<float> * const _vertex_data);
 
         /*!
         * \fn readSTL
@@ -251,7 +257,7 @@ class TriMeshSoup : public Mesh
         * \param _filename: name of file to read
         * \param _vertex_data: vertex 3D position buffer to fill
         * \param _normal_data: normals buffer to fill
-        * \return true if the file can be opened, false if not
+        * \return true if successful
         */
         bool readSTL(const std::string &_filename, std::vector<float> * const _vertex_data, std::vector<float> * const _normal_data);
 
@@ -259,8 +265,9 @@ class TriMeshSoup : public Mesh
         * \fn exportSTL
         * \brief write mesh in an binary STL file
         * \param _filename: name of file
+        * \return true if successful
         */
-        void exportSTL(const std::string &_filename);
+        bool exportSTL(const std::string &_filename);
 
         /*!
         * \fn clear
